@@ -41,6 +41,7 @@ class DeepFilterDenoiser:
             return
 
         try:
+            self._install_torchaudio_shim()
             from df.enhance import enhance, init_df
 
             self._enhance_fn = enhance
@@ -63,6 +64,38 @@ class DeepFilterDenoiser:
                 exc,
             )
             self._enabled = False
+
+    @staticmethod
+    def _install_torchaudio_shim() -> None:
+        """DeepFilterNet 0.5.6 imports `torchaudio.backend.common.AudioMetaData`,
+        removed in torchaudio >= 2.9. Provide a minimal stand-in module so the
+        import succeeds; df only uses the class as a type/metadata container.
+        """
+        try:
+            from torchaudio.backend.common import AudioMetaData  # noqa: F401
+
+            return  # real module exists, nothing to do
+        except ImportError:
+            pass
+
+        import sys
+        import types
+        from dataclasses import dataclass
+
+        @dataclass
+        class AudioMetaData:  # matches torchaudio's old public fields
+            sample_rate: int = 0
+            num_frames: int = 0
+            num_channels: int = 0
+            bits_per_sample: int = 0
+            encoding: str = ""
+
+        backend = types.ModuleType("torchaudio.backend")
+        common = types.ModuleType("torchaudio.backend.common")
+        common.AudioMetaData = AudioMetaData
+        backend.common = common
+        sys.modules["torchaudio.backend"] = backend
+        sys.modules["torchaudio.backend.common"] = common
 
     @property
     def is_enabled(self) -> bool:

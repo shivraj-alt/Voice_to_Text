@@ -23,6 +23,16 @@ logger = get_logger(__name__)
 
 
 def _cuda_is_available() -> bool:
+    # CTranslate2 does its own CUDA runtime loading -- ask it directly
+    # instead of torch, since a CPU-only torch build would report False
+    # even when the GPU is perfectly usable for Whisper inference.
+    try:
+        import ctranslate2
+
+        if ctranslate2.get_cuda_device_count() > 0:
+            return True
+    except Exception as exc:
+        logger.warning("ctranslate2 CUDA check failed: %s", exc)
     try:
         import torch
 

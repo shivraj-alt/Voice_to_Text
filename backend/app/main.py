@@ -27,11 +27,19 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 # available and everything falls back to CPU as usual.
 if os.name == "nt":
     try:
-        import nvidia.cublas.lib
-        import nvidia.cudnn.lib
+        import nvidia
 
-        os.add_dll_directory(os.path.dirname(nvidia.cublas.lib.__file__))
-        os.add_dll_directory(os.path.dirname(nvidia.cudnn.lib.__file__))
+        # The nvidia-* wheels are namespace packages; on Windows the DLLs
+        # live under <pkg>/bin (not <pkg>/lib, and there is no importable
+        # nvidia.<pkg>.lib module). CTranslate2 loads cuBLAS/cuDNN via the
+        # OS loader, which also consults PATH -- set both to be safe.
+        for _root in nvidia.__path__:
+            for _pkg in ("cublas", "cudnn"):
+                for _sub in ("bin", "lib"):
+                    _p = os.path.join(_root, _pkg, _sub)
+                    if os.path.isdir(_p):
+                        os.add_dll_directory(_p)
+                        os.environ["PATH"] = _p + os.pathsep + os.environ.get("PATH", "")
     except Exception:
         pass  # packages not installed -- CPU fallback still works fine
 
