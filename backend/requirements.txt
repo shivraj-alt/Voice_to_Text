@@ -1,0 +1,40 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+websockets==13.1
+python-multipart==0.0.9
+# torch/torchaudio are DELIBERATELY not pinned/listed here. Install them
+# yourself first with the command matching your hardware (CPU or a
+# specific CUDA version), THEN run this file -- that order matters,
+# because if torch were pinned here, installing this file after your GPU
+# torch would silently downgrade/overwrite it with a CPU-only build.
+#   CPU:  pip install torch torchaudio
+#   GPU:  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+numpy==1.26.4
+soundfile==0.12.1
+ffmpeg-python==0.2.0
+av==12.3.0
+ctranslate2>=4.5,<5
+faster-whisper>=1.1.0,<2
+huggingface-hub==0.24.6
+deepfilternet==0.5.6
+silero-vad==5.1.2
+PyYAML==6.0.2
+pydantic==2.9.2
+pydantic-settings==2.5.2
+
+# --- GPU support for CTranslate2 (Whisper inference) ---
+# CTranslate2 >=4.5 needs cuDNN 9 + CUDA 12 specifically. These two pip
+# packages provide those shared libraries without requiring a full system
+# CUDA Toolkit install. Harmless to install even if you end up running on
+# CPU -- they just won't be used. See main.py for the Windows DLL-loading
+# glue these require.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
+
+# --- Medical extraction (Qwen2.5-3B-Instruct) ---
+transformers==4.47.1
+torch==2.5.1
+accelerate==1.2.1
+bitsandbytes==0.45.0
+sentencepiece==0.2.0
+protobuf==5.29.1

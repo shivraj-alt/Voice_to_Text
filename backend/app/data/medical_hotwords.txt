@@ -1,0 +1,87 @@
+# One term per line. Comments (#) and blank lines ignored.
+# Add your own brand names/drugs/conditions below -- this file is loaded
+# automatically and merged with STT_WHISPER_HOTWORDS at startup.
+
+Dolo 650
+Paracetamol
+Ibuprofen
+Amoxicillin
+Azithromycin
+Metformin
+Atorvastatin
+Amlodipine
+Omeprazole
+Pantoprazole
+Cetirizine
+Levocetirizine
+Ondansetron
+Diclofenac
+Aspirin
+Insulin
+Losartan
+Telmisartan
+Ciprofloxacin
+Doxycycline
+Prednisolone
+Hydrocortisone
+Salbutamol
+Montelukast
+Ranitidine
+Domperidone
+Multivitamin
+Vitamin D3
+Vitamin B12
+Calcium carbonate
+Hypertension
+Hypotension
+Diabetes mellitus
+Hyperglycemia
+Hypoglycemia
+Tachycardia
+Bradycardia
+Arrhythmia
+Myocardial infarction
+Angina
+Asthma
+Bronchitis
+Pneumonia
+Tuberculosis
+Anemia
+Jaundice
+Dengue
+Malaria
+Typhoid
+COVID-19
+Migraine
+Vertigo
+Gastritis
+Ulcer
+Diarrhea
+Constipation
+Dehydration
+Electrolyte imbalance
+Sodium
+Potassium
+Creatinine
+Hemoglobin
+Hematocrit
+Leukocyte
+Platelet count
+Blood pressure
+Pulse rate
+SpO2
+BMI
+ECG
+MRI scan
+CT scan
+X-ray
+Ultrasound
+Biopsy
+Prescription
+Dosage
+Milligram
+Microgram
+Twice daily
+Once daily
+Before meals
+After meals

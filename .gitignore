@@ -1,0 +1,42 @@
+# --- Python (backend) ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# --- Model weights / caches (large, re-downloadable) ---
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+.cache/
+models_cache/
+huggingface_cache/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# --- Env / secrets ---
+.env
+.env.local
+*.pem
+*.key
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+
+# --- Logs ---
+*.log
+logs/
