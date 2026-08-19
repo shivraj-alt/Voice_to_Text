@@ -1,9 +1,16 @@
-# Real-Time Speech-to-Text
+# Real-Time Speech-to-Text + Medical JSON Extraction
 
-A production-quality, browser-based real-time speech-to-text application.
+A production-quality, browser-based real-time speech-to-text application, with a
+"Generate JSON" step that feeds the transcript into a medical text extractor and
+returns structured JSON.
 
-- **Backend**: FastAPI + WebSockets, Faster-Whisper (Whisper **Small**, CTranslate2), DeepFilterNet2 noise suppression, Silero VAD.
-- **Frontend**: React + TypeScript + Vite, raw PCM streaming via AudioWorklet.
+- **Backend** (`backend/`, port 8000): single FastAPI process serving both pipelines —
+  WebSocket/REST speech-to-text (Faster-Whisper Small, DeepFilterNet2, Silero VAD)
+  and `/extract` for medical JSON extraction (Qwen2.5-3B-Instruct, 4-bit quantized
+  on GPU / float32 fallback on CPU). Both models load at startup.
+- **Frontend**: React + TypeScript + Vite, raw PCM streaming via AudioWorklet. Below
+  the transcript (live mic and file upload tabs) is a "Generate JSON" button that
+  calls `/extract` and renders the structured JSON.
 
 ---
 
@@ -34,12 +41,12 @@ still depend on your microphone, accent, background noise, and domain vocabulary
   low-latency performance. CPU works (int8 quantized) but partial-transcript latency
   will be noticeably higher.
 
-## 3. Backend setup
+## 3. Backend setup (one process, both pipelines)
 
 ```bash
 cd backend
 python3.11 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
 # Optional: for GPU inference, install a CUDA-matching torch build first, e.g.
@@ -54,14 +61,17 @@ On first startup:
   `~/.cache/stt-app/models` (configurable via `STT_MODEL_CACHE_DIR`).
 - Silero VAD and DeepFilterNet2 weights are downloaded and cached by their respective
   libraries on first use.
+- Qwen2.5-3B-Instruct (~6GB) downloads and caches via Hugging Face Hub (no token
+  required, public model) for the `/extract` endpoint. Uses 4-bit quantization if a
+  CUDA GPU is present, otherwise falls back to a slower full-precision CPU load.
 - The server logs which device (`cuda` or `cpu`) each model landed on. If Whisper or
   Silero VAD fail to load, the server **exits immediately with a clear error** rather
-  than starting in a broken state. If DeepFilterNet2 fails to load, the server logs a
-  warning and continues **without** noise suppression rather than failing hard, since
-  denoising is an enhancement, not a hard requirement for transcription to function.
+  than starting in a broken state. If DeepFilterNet2 or the extraction model fail to
+  load, the server logs a warning and continues without that feature (denoising off,
+  or `/extract` returning 500) rather than failing hard.
 
-Check `http://localhost:8000/health` for a live status readout (device, compute type,
-denoising status, active session count).
+Check `http://localhost:8000/health` (STT) and `http://localhost:8000/extract-health`
+(extraction) for live status.
 
 ## 4. Frontend setup
 
@@ -71,9 +81,9 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The Vite dev server proxies `/api`, `/health`, and
-`/ws` to the backend on port 8000 (see `vite.config.ts`) — no CORS configuration
-needed in development.
+Open `http://localhost:5173`. The Vite dev server proxies `/api`, `/health`, `/ws`,
+and `/extract-api` all to the backend on port 8000 (see `vite.config.ts`) — no CORS
+configuration needed in development.
 
 For production, `npm run build` outputs static files in `frontend/dist/`; serve them
 from any static host or behind the same reverse proxy as the backend.
@@ -95,6 +105,7 @@ export STT_ENABLE_DENOISING=false      # disable DeepFilterNet2
 backend/app/
   domain/          entities, enums, protocol/event types — no framework deps
   infrastructure/  Whisper (CTranslate2), Silero VAD, DeepFilterNet2 — model singletons
+  medical_extraction/  extractor.py, model.py (Qwen2.5-3B), schemas.py, routes.py (/extract)
   application/      streaming_service.py   per-session pipeline orchestration
                      transcription_service.py  file upload orchestration
                      session_manager.py     active-session registry

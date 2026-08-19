@@ -19,6 +19,11 @@ export default defineConfig({
         ws: true,
       },
       "/health": "http://localhost:8000",
+      // Merged into the same backend process/port as STT.
+      "/extract-api": {
+        target: "http://localhost:8000",
+        rewrite: (path) => path.replace(/^\/extract-api/, ""),
+      },
     },
   },
 });

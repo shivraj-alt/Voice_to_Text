@@ -52,6 +52,8 @@ from app.config import get_settings
 from app.infrastructure.noise_suppression import get_denoiser
 from app.infrastructure.vad import verify_vad_loadable
 from app.infrastructure.whisper_engine import get_whisper_engine
+from app.medical_extraction.model import load_model as load_extraction_model
+from app.medical_extraction.routes import router as extract_router
 from app.presentation.rest_routes import router as rest_router
 from app.presentation.websocket_routes import router as ws_router
 from app.utils.logger import configure_logging, get_logger
@@ -78,6 +80,7 @@ def create_app() -> FastAPI:
 
     app.include_router(rest_router)
     app.include_router(ws_router)
+    app.include_router(extract_router)
 
     @app.on_event("startup")
     async def _load_models() -> None:
@@ -107,6 +110,15 @@ def create_app() -> FastAPI:
             logger.warning(
                 "⚠ DeepFilterNet2 is NOT active -- transcription will run without "
                 "noise suppression. Check the startup log above for the load error."
+            )
+
+        try:
+            load_extraction_model()
+            logger.info("✓ Medical extraction model (Qwen2.5-3B-Instruct) ready")
+        except Exception as exc:
+            logger.warning(
+                "⚠ Medical extraction model failed to load -- /extract will return "
+                "a 500 until this is fixed. Reason: %s", exc,
             )
 
         logger.info("=" * 70)

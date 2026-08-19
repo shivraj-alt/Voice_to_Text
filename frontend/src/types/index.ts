@@ -70,3 +70,10 @@ export interface AppError {
   id: string;
   message: string;
 }
+
+export interface ExtractResponse {
+  success: boolean;
+  data: Record<string, unknown> | null;
+  error: string | null;
+  raw_output: string | null;
+}

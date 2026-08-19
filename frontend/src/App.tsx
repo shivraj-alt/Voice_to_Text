@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ConnectionStatus } from "./components/ConnectionStatus";
 import { ErrorToast } from "./components/ErrorToast";
+import { JsonOutputPanel } from "./components/JsonOutputPanel";
 import { MicSelector } from "./components/MicSelector";
 import { Recorder } from "./components/Recorder";
 import { TranscriptPanel } from "./components/TranscriptPanel";
@@ -90,12 +91,18 @@ export default function App() {
               )}
             </div>
 
-            <TranscriptPanel segments={finalSegments} partial={partial} onClear={clearTranscript} />
+            <div className="panel-stack">
+              <TranscriptPanel segments={finalSegments} partial={partial} onClear={clearTranscript} />
+              <JsonOutputPanel getText={() => finalSegments.map((s) => s.text).join(" ")} />
+            </div>
           </>
         )}
 
         {tab === "upload" && (
-          <UploadPanel onUpload={uploadFile} isUploading={isUploading} result={uploadResult} />
+          <div className="panel-stack">
+            <UploadPanel onUpload={uploadFile} isUploading={isUploading} result={uploadResult} />
+            <JsonOutputPanel getText={() => uploadResult?.text ?? ""} />
+          </div>
         )}
       </div>
 

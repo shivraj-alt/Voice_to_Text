@@ -30,3 +30,11 @@ pydantic-settings==2.5.2
 # glue these require.
 nvidia-cublas-cu12
 nvidia-cudnn-cu12==9.*
+
+# --- Medical extraction (Qwen2.5-3B-Instruct) ---
+transformers==4.47.1
+torch==2.5.1
+accelerate==1.2.1
+bitsandbytes==0.45.0
+sentencepiece==0.2.0
+protobuf==5.29.1

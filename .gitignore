@@ -1,43 +1,42 @@
-# --- Python / backend ---
+# --- Python (backend) ---
 .venv/
 venv/
-env/
 __pycache__/
 *.pyc
 *.pyo
 *.egg-info/
 .pytest_cache/
-.mypy_cache/
-*.log
 
-# Model weights cached at runtime (Whisper, Silero VAD, DeepFilterNet2) --
-# these are large and are re-downloaded automatically on first startup,
-# so they should never be committed.
+# --- Model weights / caches (large, re-downloadable) ---
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
 .cache/
-**/models/
+models_cache/
+huggingface_cache/
 
 # --- Node / frontend ---
 node_modules/
 dist/
 .vite/
 *.tsbuildinfo
-.tsbuild/
 
-# --- Environment / secrets ---
+# --- Env / secrets ---
 .env
 .env.local
-*.local
-
-# --- Uploads / temp audio ---
-backend/uploads/
-/tmp/stt-app-uploads/
+*.pem
+*.key
 
 # --- OS ---
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# --- Editor ---
+# --- IDE ---
 .vscode/
 .idea/
 *.swp
+
+# --- Logs ---
+*.log
+logs/
